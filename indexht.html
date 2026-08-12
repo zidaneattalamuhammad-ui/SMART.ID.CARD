@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMART. ID. CARD - Portal Siswa Nusantara</title>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --primary-blue: #0b2341;
+      --accent-gold: #e5a93b;
+      --bg-light: #f4f6f9;
+      --text-color: #333;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-color);
+    }
+
+    /* ================= 1. LOGIN PAGE (MOTIF BATIK & ILUSTRASI KARTUN) ================= */
+    #login-page {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+      /* Background Motif Batik Indonesia (Mega Mendung / Pattern Style) */
+      background-color: #08192d;
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(229, 169, 59, 0.15) 2px, transparent 0),
+        radial-gradient(circle at 0% 0%, rgba(229, 169, 59, 0.1) 15px, transparent 16px),
+        radial-gradient(circle at 100% 100%, rgba(229, 169, 59, 0.1) 15px, transparent 16px);
+      background-size: 40px 40px, 80px 80px, 80px 80px;
+    }
+
+    /* Aksen Ornament Batik Tambahan */
+    #login-page::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: repeating-linear-gradient(45deg, rgba(229, 169, 59, 0.03) 0, rgba(229, 169, 59, 0.03) 10px, transparent 0, transparent 20px);
+      pointer-events: none;
+    }
+
+    .login-container {
+      display: flex;
+      width: 900px;
+      max-width: 95%;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      overflow: hidden;
+      z-index: 10;
+      border: 2px solid var(--accent-gold);
+    }
+
+    .login-left {
+      flex: 1.2;
+      background: linear-gradient(135deg, #0b2341, #051324);
+      color: white;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+
+    .login-left h1 {
+      font-size: 24px;
+      letter-spacing: 2px;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+    }
+
+    /* Area Kartun Siswa Siswi Berprestasi */
+    .student-illustration {
+      width: 100%;
+      max-width: 260px;
+      margin: 15px 0;
+    }
+
+    .blu-logo {
+      font-size: 13px;
+      font-weight: bold;
+      color: #00a8ff;
+      width: 100%;
+      text-align: right;
+    }
+
+    .login-right {
+      flex: 1;
+      padding: 40px 30px;
+      background-color: var(--accent-gold);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .login-right h2 {
+      margin-bottom: 20px;
+      color: var(--primary-blue);
+      font-size: 22px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .input-group {
+      margin-bottom: 15px;
+      position: relative;
+    }
+
+    .input-group i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #666;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 12px 12px 40px;
+      border: none;
+      border-radius: 25px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--primary-blue);
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .btn-login:hover {
+      background-color: #153a66;
+    }
+
+    .error-msg {
+      color: #d9534f;
+      font-size: 13px;
+      text-align: center;
+      margin-bottom: 10px;
+      display: none;
+      font-weight: bold;
+    }
+
+    /* ================= 2. DASHBOARD PAGE & OPSI MENU TAB ================= */
+    #dashboard-page {
+      display: none;
+    }
+
+    nav {
+      background-color: var(--primary-blue);
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 4px solid var(--accent-gold);
+    }
+
+    .nav-brand {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--accent-gold);
+    }
+
+    .btn-logout {
+      background-color: #d9534f;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .dashboard-container {
+      max-width: 1100px;
+      margin: 25px auto;
+      padding: 0 20px;
+    }
+
+    .profile-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+      border-left: 6px solid var(--accent-gold);
+    }
+
+    .profile-avatar {
+      width: 75px;
+      height: 75px;
+      border-radius: 50%;
+      background-color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 35px;
+      color: white;
+    }
+
+    /* BARIS TOMBOL OPSI (TAB MENU) */
+    .menu-options {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 180px;
+      padding: 12px 15px;
+      background-color: white;
+      border: 2px solid var(--primary-blue);
+      color: var(--primary-blue);
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover, .tab-btn.active {
+      background-color: var(--primary-blue);
+      color: var(--accent-gold);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    /* KONTEN KOTAK DATA */
+    .tab-content {
+      display: none; /* Disembunyikan default */
+    }
+
+    .tab-content.active {
+      display: block; /* Ditampilkan saat tombol opsi dipilih */
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .card h4 {
+      margin-bottom: 15px;
+      color: var(--primary-blue);
+      border-bottom: 2px solid var(--bg-light);
+      padding-bottom: 8px;
+      font-size: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    table th, table td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+      font-size: 14px;
+    }
+
+    table th {
+      background-color: #f8f9fa;
+    }
+
+    .achievement-list {
+      list-style: none;
+    }
+
+    .achievement-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .achievement-item i {
+      color: var(--accent-gold);
+      font-size: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 1. HALAMAN LOGIN ================= -->
+  <div id="login-page">
+    <div class="login-container">
+      <div class="login-left">
+        <div>
+          <h1>SMART. ID. CARD</h1>
+          <p style="font-size: 12px; opacity: 0.85; margin-top: 5px;">Portal Prestasi & Akademik Siswa Nusantara</p>
+        </div>
+        
+        <!-- Gambar Ilustrasi Kartun Siswa Siswi Berprestasi -->
+        <div style="text-align: center;">
+          <svg class="student-illustration" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+            <!-- Siswa Laki-laki -->
+            <circle cx="90" cy="70" r="30" fill="#e5a93b"/>
+            <path d="M70,70 Q90,40 110,70" fill="#333"/>
+            <rect x="70" y="105" width="40" height="60" rx="10" fill="#0b2341"/>
+            <!-- Siswi Perempuan -->
+            <circle cx="210" cy="70" r="30" fill="#e5a93b"/>
+            <path d="M180,60 C180,30 240,30 240,60 C240,90 180,90 180,60" fill="#00a8ff"/>
+            <rect x="190" y="105" width="40" height="60" rx="10" fill="#0b2341"/>
+            <!-- Piala Prestasi di Tengah -->
+            <path d="M135,100 L165,100 L160,135 L140,135 Z" fill="#ffd700"/>
+            <path d="M130,80 L170,80 L165,105 L135,105 Z" fill="#ffae00"/>
+            <rect x="145" y="135" width="10" height="15" fill="#bbb"/>
+            <rect x="135" y="150" width="30" height="10" fill="#666"/>
+            <polygon points="150,85 153,93 162,93 155,98 157,106 150,101 143,106 145,98 138,93 147,93" fill="#ffffff"/>
+          </svg>
+          <p style="font-size: 11px; opacity: 0.8;"><i class="fa-solid fa-graduation-cap"></i> Generasi Cerdas & Berprestasi</p>
+        </div>
+
+        <div class="blu-logo">
+          blu <span style="font-size: 10px; color: white;">by BCA Digital</span>
+        </div>
+      </div>
+
+      <div class="login-right">
+        <h2>Akses Akun SMART ID</h2>
+        <div id="error-msg" class="error-msg">Nickname atau Password salah!</div>
+        <form id="loginForm">
+          <div class="input-group">
+            <i class="fa-solid fa-user"></i>
+            <input type="text" id="nickname" placeholder="Nickname" required>
+          </div>
+          <div class="input-group">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="password" placeholder="Password" required>
+          </div>
+          <button type="submit" class="btn-login">LOG IN</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 2. HALAMAN DASHBOARD AKADEMIK ================= -->
+  <div id="dashboard-page">
+    <nav>
+      <div class="nav-brand"><i class="fa-solid fa-id-card"></i> SMART. ID. CARD</div>
+      <button class="btn-logout" onclick="logout()">Keluar</button>
+    </nav>
+
+    <div class="dashboard-container">
+      
+      <!-- Profil Siswa -->
+      <div class="profile-card">
+        <div class="profile-avatar">
+          <i class="fa-solid fa-user-graduate"></i>
+        </div>
+        <div class="profile-info">
+          <h3 id="user-display-name">Nama Siswa</h3>
+          <p id="user-nisn" style="color: #666; margin-top: 3px;">NISN: - | Kelas: XII-IPA 1</p>
+        </div>
+      </div>
+
+      <!-- OPSI PILIHAN SETELAH LOGIN (TAB NAVIGATION) -->
+      <div class="menu-options">
+        <button class="tab-btn active" onclick="switchTab('tab-sem1', this)">
+          <i class="fa-solid fa-chart-column"></i> Raport Semester 1
+        </button>
+        <button class="tab-btn" onclick="switchTab('tab-sem2', this)">
+          <i class="fa-solid fa-chart-column"></i> Raport Semester 2
+        </button>
+        <button class="tab-btn" onclick="switchTab('tab-keseluruhan', this)">
+          <i class="fa-solid fa-chart-line"></i> Grafik Keseluruhan
+        </button>
+        <button class="tab-btn" onclick="switchTab('tab-prestasi', this)">
+          <i class="fa-solid fa-trophy"></i> Daftar Prestasi
+        </button>
+      </div>
+
+      <!-- KONTEN OPSI 1: SEMESTER 1 -->
+      <div id="tab-sem1" class="tab-content active">
+        <div class="grid-2">
+          <div class="card">
+            <h4><i class="fa-solid fa-book"></i> Tabel Nilai Semester 1</h4>
+            <table>
+              <thead>
+                <tr><th>Mata Pelajaran</th><th>Nilai</th></tr>
+              </thead>
+              <tbody id="table-sem1"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h4><i class="fa-solid fa-chart-bar"></i> Diagram Batang Semester 1</h4>
+            <canvas id="chartSemester1"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- KONTEN OPSI 2: SEMESTER 2 -->
+      <div id="tab-sem2" class="tab-content">
+        <div class="grid-2">
+          <div class="card">
+            <h4><i class="fa-solid fa-book"></i> Tabel Nilai Semester 2</h4>
+            <table>
+              <thead>
+                <tr><th>Mata Pelajaran</th><th>Nilai</th></tr>
+              </thead>
+              <tbody id="table-sem2"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h4><i class="fa-solid fa-chart-bar"></i> Diagram Batang Semester 2</h4>
+            <canvas id="chartSemester2"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- KONTEN OPSI 3: GRAFIK KESELURUHAN -->
+      <div id="tab-keseluruhan" class="tab-content">
+        <div class="card">
+          <h4><i class="fa-solid fa-chart-line"></i> Grafik Perkembangan Nilai Keseluruhan (Semester 1 vs Semester 2)</h4>
+          <canvas id="chartGabungan" style="max-height: 400px;"></canvas>
+        </div>
+      </div>
+
+      <!-- KONTEN OPSI 4: PRESTASI SISWA -->
+      <div id="tab-prestasi" class="tab-content">
+        <div class="card">
+          <h4><i class="fa-solid fa-award"></i> Daftar Pencapaian & Prestasi Siswa</h4>
+          <ul class="achievement-list" id="achievement-container"></ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIKA LOG IN & GRAFIK -->
+  <script>
+    const databaseSiswa = {
+      "zidan": {
+        password: "zidan123",
+        nama: "Muhammad zidan Atala",
+        nisn: "0054829101",
+        kelas: "XII-IPA 1",
+        mapel: ['Matematika', 'Fisika', 'B. Indonesia', 'B. Inggris', 'Informatika'],
+        sem1: [90, 88, 86, 89, 95],
+        sem2: [94, 91, 88, 92, 98],
+        prestasi: [
+          { judul: "Juara 1 Lomba Web Development Nasional", tahun: "2025" },
+          { judul: "Medali Emas OSN Informatika", tahun: "2025" }
+        ]
+      },
+      "angeliza": {
+        password: "angel123",
+        nama: "Angeliza",
+        nisn: "0054829102",
+        kelas: "XII-IPA 1",
+        mapel: ['Matematika', 'Fisika', 'B. Indonesia', 'B. Inggris', 'Informatika'],
+        sem1: [92, 90, 94, 95, 89],
+        sem2: [95, 93, 96, 98, 92],
+        prestasi: [
+          { judul: "Juara 1 Debat Bahasa Inggris Tingkat Provinsi", tahun: "2024" },
+          { judul: "Juara 2 Olimpiade Bahasa Indonesia", tahun: "2025" }
+        ]
+      },
+      "attala": {
+        password: "attala123",
+        nama: "Attala",
+        nisn: "0054829103",
+        kelas: "XII-IPA 2",
+        mapel: ['Matematika', 'Fisika', 'B. Indonesia', 'B. Inggris', 'Informatika'],
+        sem1: [85, 92, 84, 86, 90],
+        sem2: [88, 95, 87, 89, 93],
+        prestasi: [
+          { judul: "Medali Perak Olimpiade Fisika Nasional", tahun: "2024" },
+          { judul: "Juara 1 Robotika Tingkat Kota", tahun: "2025" }
+        ]
+      },
+      "ivanka": {
+        password: "ivanka123",
+        nama: "Ivanka",
+        nisn: "0054829104",
+        kelas: "XII-IPA 2",
+        mapel: ['Matematika', 'Fisika', 'B. Indonesia', 'B. Inggris', 'Informatika'],
+        sem1: [88, 85, 92, 91, 87],
+        sem2: [91, 89, 95, 94, 90],
+        prestasi: [
+          { judul: "Juara 1 Lomba Menulis Karya Ilmiah Remaja", tahun: "2025" },
+          { judul: "Best Speaker Debat Nasional", tahun: "2025" }
+        ]
+      },
+      "marsa": {
+        password: "marsa123",
+        nama: "Marsa",
+        nisn: "0054829105",
+        kelas: "XII-IPA 1",
+        mapel: ['Matematika', 'Fisika', 'B. Indonesia', 'B. Inggris', 'Informatika'],
+        sem1: [95, 87, 89, 88, 91],
+        sem2: [98, 90, 92, 91, 94],
+        prestasi: [
+          { judul: "Juara 1 Olimpiade Matematika Tingkat Provinsi", tahun: "2024" },
+          { judul: "Juara 3 Catur Antar Pelajar Nasional", tahun: "2025" }
+        ]
+      }
+    };
+
+    let chart1 = null, chart2 = null, chart3 = null;
+
+    // EVENT LOGIN FORM
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const nicknameInput = document.getElementById('nickname').value.trim().toLowerCase();
+      const passwordInput = document.getElementById('password').value.trim();
+      const errorMsg = document.getElementById('error-msg');
+
+      if (databaseSiswa[nicknameInput] && databaseSiswa[nicknameInput].password === passwordInput) {
+        errorMsg.style.display = 'none';
+        
+        document.getElementById('login-page').style.display = 'none';
+        document.getElementById('dashboard-page').style.display = 'block';
+
+        loadDashboardData(databaseSiswa[nicknameInput]);
+      } else {
+        errorMsg.style.display = 'block';
+      }
+    });
+
+    function logout() {
+      document.getElementById('dashboard-page').style.display = 'none';
+      document.getElementById('login-page').style.display = 'flex';
+      document.getElementById('nickname').value = '';
+      document.getElementById('password').value = '';
+    }
+
+    // FUNGSI PERPINDAHAN MENU OPSI (TAB)
+    function switchTab(tabId, btnElement) {
+      const contents = document.querySelectorAll('.tab-content');
+      contents.forEach(c => c.classList.remove('active'));
+
+      const buttons = document.querySelectorAll('.tab-btn');
+      buttons.forEach(b => b.classList.remove('active'));
+
+      document.getElementById(tabId).classList.add('active');
+      btnElement.classList.add('active');
+    }
+
+    function loadDashboardData(siswa) {
+      document.getElementById('user-display-name').innerText = siswa.nama;
+      document.getElementById('user-nisn').innerText = `NISN: ${siswa.nisn} | Kelas: ${siswa.kelas}`;
+
+      // Isi Tabel Semester 1
+      const tSem1 = document.getElementById('table-sem1');
+      tSem1.innerHTML = '';
+      siswa.mapel.forEach((m, idx) => {
+        tSem1.innerHTML += `<tr><td>${m}</td><td><strong>${siswa.sem1[idx]}</strong></td></tr>`;
+      });
+
+      // Isi Tabel Semester 2
+      const tSem2 = document.getElementById('table-sem2');
+      tSem2.innerHTML = '';
+      siswa.mapel.forEach((m, idx) => {
+        tSem2.innerHTML += `<tr><td>${m}</td><td><strong>${siswa.sem2[idx]}</strong></td></tr>`;
+      });
+
+      // Isi Prestasi
+      const pContainer = document.getElementById('achievement-container');
+      pContainer.innerHTML = '';
+      siswa.prestasi.forEach(p => {
+        pContainer.innerHTML += `
+          <li class="achievement-item">
+            <i class="fa-solid fa-trophy"></i>
+            <div>
+              <strong>${p.judul}</strong>
+              <p style="font-size: 13px; color: #666; margin-top: 2px;">Tahun ${p.tahun}</p>
+            </div>
+          </li>
+        `;
+      });
+
+      renderCharts(siswa);
+    }
+
+    function renderCharts(siswa) {
+      if(chart1) chart1.destroy();
+      if(chart2) chart2.destroy();
+      if(chart3) chart3.destroy();
+
+      const labels = siswa.mapel;
+
+      // 1. Chart Batang Semester 1
+      chart1 = new Chart(document.getElementById('chartSemester1'), {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Nilai Semester 1',
+            data: siswa.sem1,
+            backgroundColor: 'rgba(229, 169, 59, 0.85)',
+            borderColor: '#e5a93b',
+            borderWidth: 1
+          }]
+        },
+        options: { scales: { y: { beginAtZero: false, min: 60, max: 100 } } }
+      });
+
+      // 2. Chart Batang Semester 2
+      chart2 = new Chart(document.getElementById('chartSemester2'), {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Nilai Semester 2',
+            data: siswa.sem2,
+            backgroundColor: 'rgba(11, 35, 65, 0.85)',
+            borderColor: '#0b2341',
+            borderWidth: 1
+          }]
+        },
+        options: { scales: { y: { beginAtZero: false, min: 60, max: 100 } } }
+      });
+
+      // 3. Chart Line Keseluruhan
+      chart3 = new Chart(document.getElementById('chartGabungan'), {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Semester 1',
+              data: siswa.sem1,
+              borderColor: '#e5a93b',
+              backgroundColor: 'rgba(229, 169, 59, 0.2)',
+              borderWidth: 3,
+              pointRadius: 5,
+              tension: 0.3,
+              fill: true
+            },
+            {
+              label: 'Semester 2',
+              data: siswa.sem2,
+              borderColor: '#0b2341',
+              backgroundColor: 'rgba(11, 35, 65, 0.2)',
+              borderWidth: 3,
+              pointRadius: 5,
+              tension: 0.3,
+              fill: true
+            }
+          ]
+        },
+        options: { 
+          responsive: true,
+          scales: { y: { beginAtZero: false, min: 60, max: 100 } } 
+        }
+      });
+    }
+  </script>
+</body>
+</html>
